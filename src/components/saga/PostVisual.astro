@@ -1,0 +1,35 @@
+---
+/* Code-drawn cover art for an article, so posts need no stock photos. */
+interface Props { slug: string; category: string; size?: 'card' | 'hero' }
+const { slug, category, size = 'card' } = Astro.props
+const bySlug: Record<string, string> = {
+  'ai-builds-faster-humans-ship-correctly': 'diff',
+  'choosing-the-right-tech-stack-for-your-startup': 'stack',
+  'what-bankable-tech-means-for-sea-founders': 'rails',
+  'from-discovery-to-production-in-weeks': 'weeks',
+  'why-ownership-transfer-is-the-hardest-part': 'keys',
+}
+const byCat: Record<string, string> = { Engineering: 'diff', Strategy: 'stack', Process: 'weeks' }
+const kind = bySlug[slug] ?? byCat[category] ?? 'keys'
+---
+<div class:list={['pv', `pv-${kind}`, `pv-${size}`]} aria-hidden="true">
+  {kind === 'diff' && (
+    <div class="diff"><span class="r">@@ review: checkout-flow @@</span><span class="d">- if (paid) shipOrder()</span><span class="a">+ if (paid &amp;&amp; verified) shipOrder()</span><span class="a">✓ approved by a human reviewer</span></div>
+  )}
+  {kind === 'stack' && (
+    <div class="layers"><span>Mobile · React Native</span><span>API · Go</span><span>Data · PostgreSQL</span></div>
+  )}
+  {kind === 'rails' && (
+    <div class="chips"><span>QRIS</span><span>WhatsApp</span><span>Offline-first</span><span>Virtual account</span><span>UU PDP</span><span>3G</span></div>
+  )}
+  {kind === 'weeks' && (
+    <div class="wk">
+      <div class="lane"><i style="--a:0;--b:2" class="b1"></i><i style="--a:2;--b:4" class="b2"></i><i style="--a:4;--b:9" class="b3"></i><i style="--a:9;--b:10" class="b4"></i></div>
+      <div class="ticks">{Array.from({ length: 10 }, (_, i) => <span>W{i + 1}</span>)}</div>
+    </div>
+  )}
+  {kind === 'keys' && (
+    <ul class="hand"><li>Code</li><li>Credentials</li><li>Runbooks</li><li>Training</li></ul>
+  )}
+  <svg class="mark" viewBox="0 0 256 256"><path fill="#4d86ff" d="M128 20A84 84 0 0 0 128 188V148A44 44 0 0 1 128 60Z"/><path fill="#8fe3a9" d="M128 68A84 84 0 0 1 128 236V196A44 44 0 0 0 128 108Z"/></svg>
+</div>

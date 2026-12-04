@@ -1,14 +1,21 @@
 ---
 import { getCollection } from 'astro:content'
+import SagaLayout from '../../../layouts/SagaLayout.astro'
+import SiteNav from '../../../components/saga/SiteNav.astro'
+import BlogPost from '../../../components/saga/BlogPost.astro'
+import SiteFooter from '../../../components/saga/SiteFooter.astro'
+import { summary } from '../../../i18n/ui'
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft)
-  return posts.map(post => ({
-    params: { slug: post.id },
-  }))
+  return posts.map(post => ({ params: { slug: post.id }, props: { post } }))
 }
-
-const { slug } = Astro.params
+const { post } = Astro.props
+const path = `blog/${post.id}/`
 ---
-<meta http-equiv="refresh" content={`0; url=/en/blog/${slug}/`} />
-<script define:vars={{ slug }}>window.location.href = `/en/blog/${slug}/`</script>
+<SagaLayout lang="id" path={path} type="article" canonicalEn
+  title={`${post.data.title} — Saga Tekno Studio`} description={summary('id', post.id, post.data.excerpt)}>
+  <SiteNav lang="id" path={path} />
+  <main><BlogPost lang="id" post={post} /></main>
+  <SiteFooter lang="id" path={path} />
+</SagaLayout>

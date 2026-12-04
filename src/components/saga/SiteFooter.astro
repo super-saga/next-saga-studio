@@ -1,0 +1,43 @@
+---
+import Lockup from './Lockup.astro'
+import { useT, type Lang } from '../../i18n/site'
+
+interface Props { lang: Lang; path?: string }
+const { lang, path = '' } = Astro.props
+const t = useT(lang)
+const sec = (id: string) => (path === '' ? `#${id}` : `/${lang}/#${id}`)
+---
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="brand">
+        <Lockup />
+        <p>{t('foot.d')}</p>
+        <div class="mail">
+          <a href="mailto:studio@saga.co.id">studio@saga.co.id</a>
+          <button class="copy" type="button" data-copy="studio@saga.co.id" data-done={t('copied')} aria-label={t('copy.email')}>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5H2.5a1 1 0 0 0-1 1V8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span data-label>{t('copy.email')}</span>
+          </button>
+        </div>
+      </div>
+      <div><h4>{t('foot.c1')}</h4><ul>
+        <li><a href={sec('services')}>{t('nav.services')}</a></li>
+        <li><a href={sec('work')}>{t('nav.work')}</a></li>
+        <li><a href={sec('process')}>{t('nav.process')}</a></li>
+        <li><a href={`/${lang}/blog/`}>{t('nav.blog')}</a></li>
+        <li><a href={sec('faq')}>{t('nav.faq')}</a></li>
+      </ul></div>
+      <div><h4>{t('foot.c2')}</h4><ul>
+        <li><a href="https://zafdoz.ai" rel="noopener">Zafdoz.ai</a></li>
+        <li>Rangka OS</li><li>Omilo</li><li>Sahabat Warga</li>
+      </ul></div>
+      <div><h4>{t('foot.c3')}</h4><ul>
+        <li><a href="mailto:studio@saga.co.id">studio@saga.co.id</a></li>
+        <li><a href="https://instagram.com/saga.tekno" rel="noopener">@saga.tekno</a></li>
+        <li>Indonesia</li>
+      </ul></div>
+    </div>
+    <div class="legal"><span>© {new Date().getFullYear()} Saga Tekno Studio</span><span>{t('foot.lang')}</span></div>
+  </div>
+</footer>

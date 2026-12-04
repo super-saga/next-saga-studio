@@ -1,0 +1,109 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content'
+import PostVisual from './PostVisual.astro'
+import { useT, type Lang } from '../../i18n/site'
+import { ui, catLabel, fmtDate, minutes, summary } from '../../i18n/ui'
+
+interface Props { lang: Lang; post: CollectionEntry<'blog'> }
+const { lang, post } = Astro.props
+const u = ui[lang]
+const { Content, headings } = await render(post)
+const toc = headings.filter(h => h.depth === 2)
+const all = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
+const same = all.filter(p => p.id !== post.id && p.data.category === post.data.category)
+const more = [...same, ...all.filter(p => p.id !== post.id && !same.includes(p))].slice(0, 3)
+const url = `https://studio.saga.co.id/${lang}/blog/${post.id}/`
+const d = post.data
+---
+<div class="progress" aria-hidden="true"></div>
+<article>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href={`/${lang}/`}>{u['nav.home']}</a><span aria-hidden="true">/</span>
+      <a href={`/${lang}/blog/`}>Blog</a><span aria-hidden="true">/</span>
+      <span>{catLabel(lang, d.category)}</span>
+    </nav>
+    <header class="card-ink art-head">
+      <div>
+        <p class="meta"><span class="cat">{catLabel(lang, d.category)}</span><span>{minutes(d.readTime)} {u['min']}</span><time datetime={d.publishDate.toISOString()}>{fmtDate(lang, d.publishDate, true)}</time></p>
+        <h1>{d.title}</h1>
+        <p class="ex">{lang === 'id' ? summary(lang, post.id, d.excerpt) : d.excerpt}</p>
+        <p class="by">
+          <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#0a5cff" d="M128 20A84 84 0 0 0 128 188V148A44 44 0 0 1 128 60Z"/><path fill="#0b0e14" d="M128 68A84 84 0 0 1 128 236V196A44 44 0 0 0 128 108Z"/></svg>
+          <span>{u['blog.by']} <b>{d.author}</b></span>
+        </p>
+      </div>
+      <PostVisual slug={post.id} category={d.category} size="hero" />
+    </header>
+    {lang === 'id' && (
+      <p class="langnote"><b>EN</b><span>{u['blog.langnote']}</span></p>
+    )}
+
+    <div class="art">
+      <div class="prose" lang="en"><Content /></div>
+      <aside class="aside">
+        {toc.length > 0 && (
+          <nav class="toc" aria-label={u['blog.toc']}>
+            <h4>{u['blog.toc']}</h4>
+            <ol>{toc.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </nav>
+        )}
+        <div class="share">
+          <h4>{u['blog.share']}</h4>
+          <div class="row">
+            <button type="button" data-copy-url data-done={u['blog.copied']}><span data-label>{u['blog.copy']}</span></button>
+            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} rel="noopener" target="_blank">LinkedIn</a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(d.title + ' ' + url)}`} rel="noopener" target="_blank">WhatsApp</a>
+          </div>
+        </div>
+        <div class="card-ink side-cta">
+          <b>{u['blog.side.t']}</b>
+          <p>{u['blog.side.d']}</p>
+          <a class="pill" href={`/${lang}/#contact`}>{useT(lang)('cta.start')}</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</article>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <div><h2>{u['blog.more']}</h2></div>
+      <a class="pill" href={`/${lang}/blog/`}>{u['blog.back']}</a>
+    </div>
+    <div class="grid-posts">
+      {more.map(p => (
+        <a class="pcard" href={`/${lang}/blog/${p.id}/`}>
+          <PostVisual slug={p.id} category={p.data.category} />
+          <div class="body">
+            <p class="meta"><span class="cat">{catLabel(lang, p.data.category)}</span><span>{minutes(p.data.readTime)} {u['min']}</span><span>{fmtDate(lang, p.data.publishDate)}</span></p>
+            <h3>{p.data.title}</h3>
+            <p class="ex">{summary(lang, p.id, p.data.excerpt)}</p>
+            <span class="foot">{u['blog.read']}<i aria-hidden="true">→</i></span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Reading progress and the active table-of-contents entry.
+  const bar = document.querySelector<HTMLElement>('.progress')!
+  const prose = document.querySelector<HTMLElement>('.prose')!
+  const onScroll = () => {
+    const r = prose.getBoundingClientRect()
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight * 0.6)))
+    bar.style.setProperty('--p', String(p))
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll()
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map(a => [a.hash.slice(1), a]))
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return
+    links.forEach(a => a.classList.remove('on'))
+    links.get(e.target.id)?.classList.add('on')
+  }), { rootMargin: '0px 0px -70% 0px' })
+  prose.querySelectorAll('h2[id]').forEach(h => io.observe(h))
+</script>

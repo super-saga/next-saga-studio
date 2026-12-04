@@ -1,5 +1,17 @@
 ---
-// Indonesian blog — redirects to English content
+import SagaLayout from '../../../layouts/SagaLayout.astro'
+import SiteNav from '../../../components/saga/SiteNav.astro'
+import BlogIndex from '../../../components/saga/BlogIndex.astro'
+import ContactCard from '../../../components/saga/ContactCard.astro'
+import SiteFooter from '../../../components/saga/SiteFooter.astro'
+import { ui } from '../../../i18n/ui'
+const u = ui['id']
 ---
-<meta http-equiv="refresh" content="0; url=/en/blog/" />
-<script>window.location.href = '/en/blog/'</script>
+<SagaLayout lang="id" path="blog/" title={`Blog — Saga Tekno Studio`} description={u['blog.lede']}>
+  <SiteNav lang="id" path="blog/" />
+  <main>
+    <BlogIndex lang="id" />
+    <ContactCard lang="id" />
+  </main>
+  <SiteFooter lang="id" path="blog/" />
+</SagaLayout>

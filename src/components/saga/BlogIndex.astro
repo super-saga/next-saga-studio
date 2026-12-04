@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content'
+import PostVisual from './PostVisual.astro'
+import type { Lang } from '../../i18n/site'
+import { ui, catLabel, fmtDate, minutes, summary } from '../../i18n/ui'
+
+interface Props { lang: Lang }
+const { lang } = Astro.props
+const u = ui[lang]
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
+const lead = posts.find(p => p.data.featured) ?? posts[0]
+const rest = posts.filter(p => p !== lead)
+const cats = [...new Set(posts.map(p => p.data.category))]
+const count = (c: string) => posts.filter(p => p.data.category === c).length
+---
+<header class="page-hero">
+  <div class="wrap">
+    <div class="card-ink">
+      <div style="position:relative">
+        <p class="kicker"><i></i><span>{u['blog.kicker']}</span></p>
+        <h1>{u['blog.h1']}</h1>
+        <p class="lede">{u['blog.lede']}{lang === 'id' && <> {u['blog.langnote']}</>}</p>
+      </div>
+      <div class="side"><b>{posts.length}</b><span>{u['blog.count']} · {cats.map(c => catLabel(lang, c)).join(' · ')}</span></div>
+    </div>
+  </div>
+</header>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="filters" role="group" aria-label="Category">
+      <button type="button" data-cat="" aria-pressed="true">{u['blog.all']}<small>{posts.length}</small></button>
+      {cats.map(c => <button type="button" data-cat={c} aria-pressed="false">{catLabel(lang, c)}<small>{count(c)}</small></button>)}
+    </div>
+
+    {lead && (
+      <a class="card-ink lead-post" href={`/${lang}/blog/${lead.id}/`} data-post-cat={lead.data.category}>
+        <PostVisual slug={lead.id} category={lead.data.category} size="hero" />
+        <div>
+          <p class="meta"><span class="cat">{catLabel(lang, lead.data.category)}</span><span>{u['blog.feat']}</span><span>{minutes(lead.data.readTime)} {u['min']}</span><span>{fmtDate(lang, lead.data.publishDate)}</span></p>
+          <h2>{lead.data.title}</h2>
+          <p class="ex">{summary(lang, lead.id, lead.data.excerpt)}</p>
+          <span class="read">{u['blog.read']} <i aria-hidden="true">→</i></span>
+        </div>
+      </a>
+    )}
+
+    <div class="grid-posts">
+      {rest.map(p => (
+        <a class="pcard" href={`/${lang}/blog/${p.id}/`} data-post-cat={p.data.category}>
+          <PostVisual slug={p.id} category={p.data.category} />
+          <div class="body">
+            <p class="meta"><span class="cat">{catLabel(lang, p.data.category)}</span><span>{minutes(p.data.readTime)} {u['min']}</span><span>{fmtDate(lang, p.data.publishDate)}</span></p>
+            <h3>{p.data.title}</h3>
+            <p class="ex">{summary(lang, p.id, p.data.excerpt)}</p>
+            <span class="foot">{u['blog.read']}<i aria-hidden="true">→</i></span>
+          </div>
+        </a>
+      ))}
+    </div>
+    <p class="empty" hidden>{u['blog.empty']}</p>
+  </div>
+</section>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filters button')
+  const items = document.querySelectorAll<HTMLElement>('[data-post-cat]')
+  const empty = document.querySelector<HTMLElement>('.empty')!
+  const apply = (cat: string) => {
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)))
+    let shown = 0
+    items.forEach(el => { const on = !cat || el.dataset.postCat === cat; el.hidden = !on; if (on) shown++ })
+    empty.hidden = shown > 0
+  }
+  btns.forEach(b => b.addEventListener('click', () => {
+    apply(b.dataset.cat!)
+    history.replaceState(null, '', b.dataset.cat ? `#${encodeURIComponent(b.dataset.cat.toLowerCase())}` : location.pathname)
+  }))
+  const h = decodeURIComponent(location.hash.slice(1))
+  const match = [...btns].find(b => b.dataset.cat && b.dataset.cat.toLowerCase() === h)
+  if (match) apply(match.dataset.cat!)
+</script>

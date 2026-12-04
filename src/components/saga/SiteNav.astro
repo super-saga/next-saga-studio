@@ -1,0 +1,48 @@
+---
+import Lockup from './Lockup.astro'
+import { useT, type Lang } from '../../i18n/site'
+import { ui } from '../../i18n/ui'
+
+interface Props { lang: Lang; path?: string }
+const { lang, path = '' } = Astro.props
+const t = useT(lang)
+const home = path === ''
+const sec = (id: string) => (home ? `#${id}` : `/${lang}/#${id}`)
+const onBlog = path.startsWith('blog')
+const links = [
+  { href: sec('services'), label: t('nav.services') },
+  { href: sec('work'), label: t('nav.work') },
+  { href: sec('process'), label: t('nav.process') },
+  { href: `/${lang}/blog/`, label: t('nav.blog'), current: onBlog },
+  { href: sec('faq'), label: t('nav.faq') },
+]
+---
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <div class="bar">
+      <a href={`/${lang}/`} aria-label="Saga Tekno Studio"><Lockup /></a>
+      <ul>
+        {links.map(l => <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>)}
+      </ul>
+      <div class="navr">
+        <div class="lang" role="group" aria-label={ui[lang]['lang.label']}>
+          <a href={`/en/${path}`} hreflang="en" data-setlang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+          <a href={`/id/${path}`} hreflang="id" data-setlang="id" aria-current={lang === 'id' ? 'true' : undefined}>ID</a>
+        </div>
+        <a class="pill" href={sec('contact')}>{t('cta.start')}</a>
+        <details class="mnav">
+          <summary aria-label={ui[lang]['nav.menu']}><span></span><span></span></summary>
+          <div class="mnav-panel">
+            {links.map(l => <a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a>)}
+            <a class="pill" href={sec('contact')}>{t('cta.start')}</a>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</nav>
+<script>
+  // Close the phone menu after a link is chosen.
+  document.querySelectorAll<HTMLDetailsElement>('.mnav').forEach(d =>
+    d.addEventListener('click', e => { if ((e.target as HTMLElement).closest('a')) d.open = false }))
+</script>

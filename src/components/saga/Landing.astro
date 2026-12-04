@@ -1,0 +1,222 @@
+---
+import { getCollection } from 'astro:content'
+import PostVisual from './PostVisual.astro'
+import { useT, type Lang } from '../../i18n/site'
+import { catLabel, fmtDate, minutes, summary } from '../../i18n/ui'
+
+interface Props { lang: Lang }
+const { lang } = Astro.props
+const t = useT(lang)
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
+const feat = posts.find(p => p.data.featured) ?? posts[0]
+const rest = posts.filter(p => p !== feat).slice(0, 4)
+---
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="card-ink">
+      <div style="position:relative">
+        <p class="kicker"><i></i><span>{t("hero.kicker")}</span></p>
+        <h1><Fragment set:html={t("hero.title")} /></h1>
+        <p class="lede">{t("hero.lede")}</p>
+        <div class="cta">
+          <a class="pill" href="#contact">{t("cta.start")}</a>
+          <a class="pill ghost" href="#process"><span class="play" aria-hidden="true">▶</span><span>{t("cta.how")}</span></a>
+        </div>
+        <p class="note"><svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><path d="M30 4C20 2 8 6 5 18m0 0-3-6m3 6 6-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>{t("hero.note")}</span></p>
+      </div>
+      <div class="collage">
+        <div class="tile3d" id="stage">
+          <div class="fallback" aria-hidden="true"><svg viewBox="0 0 256 256"><path fill="#4d86ff" d="M128 20A84 84 0 0 0 128 188V148A44 44 0 0 1 128 60Z"/><path fill="#8fe3a9" d="M128 68A84 84 0 0 1 128 236V196A44 44 0 0 0 128 108Z"/></svg></div>
+          <p class="cap"><span>{t("hero.cap1")}</span><b id="capR" data-a={t("hero.cap2")} data-b={t("hero.cap3")}>{t("hero.cap2")}</b></p>
+        </div>
+        <div class="mini">
+          <span class="lbl">{t("hero.m1l")}</span>
+          <div class="term"><span>$ saga ship</span><span><span class="ok">✓</span> tests passed</span><span><span class="ok">✓</span> human review</span><span><span class="ok">✓</span> deployed</span></div>
+        </div>
+        <div class="mini">
+          <span class="lbl">{t("hero.m2l")}</span>
+          <div class="keys"><span>{t("k.code")}</span><span>{t("k.cred")}</span><span>{t("k.run")}</span><span>{t("k.train")}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="strip" aria-label="Clients and products">
+      <span>Zafdoz.ai</span><span>Vela</span><span class="lite">finitylab</span><span class="serif">Bilpay</span><span>Omilo</span><span class="lite">Sahabat Warga</span><span class="mono">rangka/os</span>
+    </div>
+  </div>
+</header>
+
+<section id="services">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>{t("svc.title")}</h2><p>{t("svc.sub")}</p></div>
+      <a class="pill" href="#contact">{t("cta.start")}</a>
+    </div>
+    <div class="svc">
+      <article>
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4" fill="currentColor"/><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/></svg></div>
+        <h3>{t("s1.t")}</h3><p>{t("s1.d")}</p>
+        <a class="more" href="#contact">{t("more")}</a>
+      </article>
+      <article>
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15 8 9l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>{t("s2.t")}</h3><p>{t("s2.d")}</p>
+        <a class="more" href="#contact">{t("more")}</a>
+      </article>
+      <article>
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2.5" fill="currentColor"/></svg></div>
+        <h3>{t("s3.t")}</h3><p>{t("s3.d")}</p>
+        <a class="more" href="#contact">{t("more")}</a>
+      </article>
+      <article>
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="2" width="8" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 15h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <h3>{t("s4.t")}</h3><p>{t("s4.d")}</p>
+        <a class="more" href="#contact">{t("more")}</a>
+      </article>
+      <article>
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="6" cy="6" r="1.2" fill="#fff" stroke="currentColor"/></svg></div>
+        <h3>{t("s5.t")}</h3><p>{t("s5.d")}</p>
+        <a class="more" href="#contact">{t("more")}</a>
+      </article>
+      <article>
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2A6 6 0 0 0 10 14V11A3 3 0 0 1 10 5Z" fill="currentColor"/><path d="M10 5A6 6 0 0 1 10 17V14A3 3 0 0 0 10 8Z" fill="currentColor"/></svg></div>
+        <h3>{t("s6.t")}</h3><p>{t("s6.d")}</p>
+        <a class="more" href="#contact">{t("more")}</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>{t("work.title")}</h2><p>{t("work.sub")}</p></div>
+      <a class="pill" href="#contact">{t("cta.talk")}</a>
+    </div>
+    <div class="stories">
+      <article class="story">
+        <div class="vis v-zaf" aria-hidden="true">
+          <div class="msg in">Usaha saya rental mobil, 2 cabang</div>
+          <div class="msg out"><i></i><i style="width:80%"></i><i style="width:55%"></i></div>
+          <div class="approve"><span>Invoice #0142 · Rp 1.250.000</span><b>Setujui ✓</b></div>
+          <div class="typing"><b></b><b></b><b></b></div>
+        </div>
+        <div class="body"><p class="tag">{t("z.tag")}</p><h3>Zafdoz.ai</h3><p>{t("z.d")}</p></div>
+      </article>
+      <article class="story">
+        <div class="vis v-rangka" aria-hidden="true">
+          <div class="win"><div class="side"><i></i><i></i><i></i><i></i></div><div class="main"><div class="kpi"><i></i><i></i><i></i></div><div class="tbl"><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="mods"><span>POS</span><span>{t("rk.stock")}</span><span>{t("rk.books")}</span><span>HR</span></div>
+        </div>
+        <div class="body"><p class="tag">{t("rk.tag")}</p><h3>Rangka OS</h3><p>{t("r.d")}</p></div>
+      </article>
+      <article class="story">
+        <div class="vis v-vela" aria-hidden="true">
+          <span class="t">{t("w1.v")}</span>
+          <div class="bars"><i style="height:38%"></i><i style="height:55%"></i><i style="height:47%"></i><i style="height:72%"></i><i style="height:64%"></i><i style="height:90%"></i></div>
+          <div class="pins"><span>{t("v.en")}</span><span>{t("v.in")}</span><span>{t("v.ag")}</span></div>
+        </div>
+        <div class="body"><p class="tag">{t("w1.tag")}</p><h3>Vela</h3><p>{t("w1.d")}</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="card-ink reach">
+      <div class="globe" id="globe"><p class="pins-fb">Jakarta · Singapore · Kuala Lumpur · Sydney</p></div>
+      <div>
+        <h2>{t("reach.title")}</h2>
+        <p>{t("reach.d")}</p>
+        <div class="stats">
+          <div><b>4</b><span>{t("reach.s1")}</span></div>
+          <div><b>24 h</b><span>{t("reach.s2")}</span></div>
+          <div><b>0</b><span>{t("reach.s3")}</span></div>
+        </div>
+        <div class="places"><span>Indonesia</span><span>Singapore</span><span>Malaysia</span><span>Australia</span></div>
+        <a class="pill" href="#contact">{t("cta.start")}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="head center">
+      <h2>{t("proc.title")}</h2>
+      <p>{t("proc.sub")}</p>
+    </div>
+    <div class="track" aria-hidden="true"><div class="plane"><div class="rail"></div><i class="st" style="left:6%"></i><i class="st" style="left:28%"></i><i class="st" style="left:50%"></i><i class="st" style="left:72%"></i><i class="st end" style="left:94%"></i><i class="token"></i></div></div>
+    <div class="stops">
+      <div class="stop"><p class="n">01</p><h3>{t("p1.t")}</h3><p>{t("p1.d")}</p></div>
+      <div class="stop"><p class="n">02</p><h3>{t("p2.t")}</h3><p>{t("p2.d")}</p></div>
+      <div class="stop"><p class="n">03</p><h3>{t("p3.t")}</h3><p>{t("p3.d")}</p></div>
+      <div class="stop"><p class="n">04</p><h3>{t("p4.t")}</h3><p>{t("p4.d")}</p></div>
+      <div class="stop"><p class="n">{t("p5.n")}</p><h3>{t("p5.t")}</h3><p>{t("p5.d")}</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head center">
+      <h2>{t("prod.title")}</h2>
+      <p>{t("prod.sub")}</p>
+    </div>
+    <div class="bento">
+      <article class="prod p-omilo">
+        <svg class="deco" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><g transform="translate(300 90)"><g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"><circle r="36"/><circle r="72"/><circle r="108"/></g><g fill="#fff" fill-opacity=".85"><circle r="14"/><circle cx="50" cy="-50" r="7"/><circle cx="-64" cy="36" r="7"/><circle cx="70" cy="40" r="7"/><circle cx="-30" cy="-66" r="7"/></g></g></svg>
+        <p class="lab">{t("o.lab")}</p><h3>Omilo</h3><p>{t("o.d")}</p>
+      </article>
+      <article class="prod p-sw">
+        <svg class="deco" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#fff" fill-opacity=".14"><path d="M240 40h60v60h-60zM310 40h60v60h-60zM240 110h60v60h-60zM310 110h60v60h-60z"/></g></svg>
+        <p class="lab">{t("sw.lab")}</p><h3>Sahabat Warga</h3><p>{t("sw.d")}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="blog">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>{t("blog.title")}</h2><p>{t("blog.sub")}</p></div>
+      <a class="pill" href={`/${lang}/blog/`}>{t("blog.all")}</a>
+    </div>
+    <div class="blog">
+      {feat && (
+        <a class="card-ink feat" href={`/${lang}/blog/${feat.id}/`}>
+          <PostVisual slug={feat.id} category={feat.data.category} size="hero" />
+          <div>
+            <p class="meta"><span class="cat">{catLabel(lang, feat.data.category)}</span><span>{t("b.feat")}</span><span>{minutes(feat.data.readTime)} min</span><span>{fmtDate(lang, feat.data.publishDate)}</span></p>
+            <h3>{feat.data.title}</h3>
+            <p>{summary(lang, feat.id, feat.data.excerpt)}</p>
+            <span class="read">{t("b.read")}</span>
+          </div>
+        </a>
+      )}
+      <div class="posts">
+        {rest.map(p => (
+          <a class="post" href={`/${lang}/blog/${p.id}/`}><div><p class="meta"><span class="cat">{catLabel(lang, p.data.category)}</span><span>{minutes(p.data.readTime)} min</span><span>{fmtDate(lang, p.data.publishDate)}</span></p><h3>{p.data.title}</h3><p>{summary(lang, p.id, p.data.excerpt)}</p></div><span class="go" aria-hidden="true">→</span></a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="head center"><h2>{t("faq.title")}</h2></div>
+    <div class="faq">
+      <details open><summary>{t("f1.q")}</summary><p>{t("f1.a")}</p></details>
+      <details><summary>{t("f2.q")}</summary><p>{t("f2.a")}</p></details>
+      <details><summary>{t("f3.q")}</summary><p>{t("f3.a")}</p></details>
+      <details><summary>{t("f4.q")}</summary><p>{t("f4.a")}</p></details>
+      <details><summary>{t("f5.q")}</summary><p>{t("f5.a")}</p></details>
+    </div>
+    <p class="ask"><span>{t("faq.more")}</span> <a href="#contact">{t("faq.ask")}</a></p>
+  </div>
+</section>
+<script>
+  import "../../scripts/saga3d.js"
+</script>

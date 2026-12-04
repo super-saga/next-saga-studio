@@ -1,0 +1,71 @@
+---
+import type { Lang } from '../../i18n/site'
+import { ui } from '../../i18n/ui'
+
+interface Props { lang: Lang }
+const { lang } = Astro.props
+const u = ui[lang]
+// Same variable the previous site used. Without it the form falls back to a prefilled email.
+const webhook = import.meta.env.SLACK_WEBHOOK_URL ?? ''
+---
+<section id="contact">
+  <div class="wrap">
+    <div class="card-ink contact">
+      <div class="contact-copy">
+        <h2>{u['contact.title']}</h2>
+        <p>{u['contact.d']}</p>
+        <p class="note"><svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><path d="M4 22C14 24 26 20 29 8m0 0 3 6m-3-6-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>{u['contact.note']}</span></p>
+        <p class="alt">{u['contact.or']} <a href="mailto:studio@saga.co.id">studio@saga.co.id</a></p>
+      </div>
+      <form class="cform" data-webhook={webhook} data-lang={lang} data-sending={u['f.sending']} novalidate>
+        <div class="row2">
+          <label>{u['f.name']}<input name="name" required autocomplete="name" placeholder={u['p.name']} /></label>
+          <label>{u['f.email']}<input name="email" type="email" required autocomplete="email" placeholder={u['p.email']} /></label>
+        </div>
+        <label>{u['f.need']}
+          <select name="service" required>
+            <option value="" disabled selected>{u['f.pick']}</option>
+            {u['f.needs'].map(n => <option>{n}</option>)}
+          </select>
+        </label>
+        <label>{u['f.msg']}<textarea name="message" rows="4" required placeholder={u['p.msg']}></textarea></label>
+        <div class="send">
+          <button class="pill" type="submit">{u['f.send']}</button>
+          <span>{webhook ? u['f.privacy'] : u['f.mail']}</span>
+        </div>
+        <div class="done" hidden role="status">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#8fe3a9"/><path d="m12 20 6 6 10-12" fill="none" stroke="#0b0e14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b>{u['f.ok.t']}</b><span>{u['f.ok.d']}</span>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.cform').forEach(form => {
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!
+    form.addEventListener('submit', async e => {
+      e.preventDefault()
+      if (!form.checkValidity()) { form.reportValidity(); return }
+      const d = Object.fromEntries(new FormData(form)) as Record<string, string>
+      const { webhook, lang, sending } = form.dataset
+      if (!webhook) {
+        const body = `${d.message}\n\n— ${d.name} <${d.email}>\n${d.service}`
+        location.href = `mailto:studio@saga.co.id?subject=${encodeURIComponent('Project brief: ' + d.service)}&body=${encodeURIComponent(body)}`
+        return
+      }
+      btn.disabled = true; btn.textContent = sending!
+      const blocks = [
+        { type: 'header', text: { type: 'plain_text', text: `New lead — Saga Studio (${lang!.toUpperCase()})` } },
+        { type: 'section', fields: [
+          { type: 'mrkdwn', text: `*Name:*\n${d.name}` }, { type: 'mrkdwn', text: `*Email:*\n${d.email}` },
+          { type: 'mrkdwn', text: `*Need:*\n${d.service}` } ] },
+        { type: 'section', text: { type: 'mrkdwn', text: `*Message:*\n${d.message}` } },
+      ]
+      try { await fetch(webhook, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ blocks }) }) } catch {}
+      form.querySelectorAll<HTMLElement>(':scope > :not(.done)').forEach(el => (el.hidden = true))
+      form.querySelector<HTMLElement>('.done')!.hidden = false
+    })
+  })
+</script>

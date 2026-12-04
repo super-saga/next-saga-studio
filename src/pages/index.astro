@@ -6,13 +6,13 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Saga Studio — AI & Product Engineering Studio</title>
+  <title>Saga Tekno Studio — AI & product engineering studio</title>
   <meta name="description" content="Saga Studio helps founders and operating teams build production-grade product, AI, and platform systems in Southeast Asia." />
 
   <!-- Open Graph — crawlers (WhatsApp, Telegram, iMessage, etc.) land here first -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Saga Studio" />
-  <meta property="og:title" content="Saga Studio — AI & Product Engineering Studio" />
+  <meta property="og:site_name" content="Saga Tekno Studio" />
+  <meta property="og:title" content="Saga Tekno Studio — AI & product engineering studio" />
   <meta property="og:description" content="Saga Studio helps founders and operating teams build production-grade product, AI, and platform systems in Southeast Asia." />
   <meta property="og:url" content="https://studio.saga.co.id/" />
   <meta property="og:image" content="https://studio.saga.co.id/og-image.png" />
@@ -20,25 +20,26 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:alt" content="Saga Studio — AI & Product Engineering Studio" />
+  <meta property="og:image:alt" content="Saga Tekno Studio — AI & product engineering studio" />
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Saga Studio — AI & Product Engineering Studio" />
+  <meta name="twitter:title" content="Saga Tekno Studio — AI & product engineering studio" />
   <meta name="twitter:description" content="Saga Studio helps founders and operating teams build production-grade product, AI, and platform systems in Southeast Asia." />
   <meta name="twitter:image" content="https://studio.saga.co.id/og-image.png" />
 
   <link rel="canonical" href="https://studio.saga.co.id/en/" />
-  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <style>
-    html, body { margin: 0; background: #fff; }
+    html, body { margin: 0; background: #eef2f9; }
     .loader {
       position: fixed; inset: 0;
       display: flex; align-items: center; justify-content: center;
     }
     .dot {
       width: 8px; height: 8px; border-radius: 50%;
-      background: #1A9E93;
+      background: #0A5CFF;
       animation: pulse 1s ease-in-out infinite;
     }
     @keyframes pulse { 0%,100%{opacity:0.2} 50%{opacity:1} }
@@ -69,7 +70,12 @@
         })
         .catch(function () {
           // 3. Fallback: browser language
-          var lang = (navigator.language || '').toLowerCase().startsWith('id') ? 'id' : 'en'
+          var tz = ''
+          try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch (e) {}
+          var langs = navigator.languages || [navigator.language || '']
+          var isId = /^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz) ||
+            langs.some(function (l) { return /^(id|in)\b/i.test(l) })
+          var lang = isId ? 'id' : 'en'
           location.replace('/' + lang + '/')
         })
     })()

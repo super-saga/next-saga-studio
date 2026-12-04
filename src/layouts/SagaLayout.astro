@@ -1,0 +1,86 @@
+---
+import '@fontsource/figtree/400.css'
+import '@fontsource/figtree/500.css'
+import '@fontsource/figtree/600.css'
+import '@fontsource/figtree/700.css'
+import '@fontsource/figtree/800.css'
+import '@fontsource/caveat/600.css'
+import '../styles/saga.css'
+import type { Lang } from '../i18n/site'
+import { ui } from '../i18n/ui'
+
+interface Props {
+  lang: Lang
+  /** Path after the language prefix, e.g. '' or 'blog/' or 'blog/some-post/'. */
+  path?: string
+  title?: string
+  description?: string
+  type?: 'website' | 'article'
+  /** Use the English URL as canonical (Indonesian pages that show English content). */
+  canonicalEn?: boolean
+  bodyClass?: string
+}
+const { lang, path = '', title, description, type = 'website', canonicalEn = false, bodyClass } = Astro.props
+const SITE = 'https://studio.saga.co.id'
+const t = ui[lang]
+const resolvedTitle = title ?? t['meta.title']
+const desc = description ?? t['meta.desc']
+const url = (l: Lang) => `${SITE}/${l}/${path}`
+const canonical = canonicalEn ? url('en') : url(lang)
+const og = `${SITE}/og-image.png`
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{resolvedTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {!canonicalEn && <link rel="alternate" hreflang="en" href={url('en')} />}
+    {!canonicalEn && <link rel="alternate" hreflang="id" href={url('id')} />}
+    {!canonicalEn && <link rel="alternate" hreflang="x-default" href={`${SITE}/`} />}
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Saga Tekno Studio" />
+    <meta property="og:title" content={resolvedTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={url(lang)} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Saga Tekno Studio" />
+    <meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={resolvedTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={og} />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#eef2f9" />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+    <script>
+      // Remember a manual language choice so the root redirect honours it.
+      document.querySelectorAll<HTMLAnchorElement>('[data-setlang]').forEach(a =>
+        a.addEventListener('click', () => { try { localStorage.setItem('saga-lang', a.dataset.setlang!) } catch {} }))
+
+      // Copy buttons: data-copy="text" or data-copy-url, with data-done label swap.
+      document.querySelectorAll<HTMLButtonElement>('[data-copy],[data-copy-url]').forEach(b => {
+        const lbl = b.querySelector<HTMLElement>('[data-label]') ?? b
+        const idle = lbl.textContent
+        b.addEventListener('click', async () => {
+          const text = b.dataset.copy ?? location.href
+          try { await navigator.clipboard.writeText(text) } catch { return }
+          lbl.textContent = b.dataset.done ?? idle
+          setTimeout(() => { lbl.textContent = idle }, 1800)
+        })
+      })
+    </script>
+  </body>
+</html>

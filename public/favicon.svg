@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2ABFB3"/>
-      <stop offset="100%" stop-color="#CAEF6F"/>
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="8" fill="url(#g)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><style>.r{fill:#0B0E14}@media (prefers-color-scheme:dark){.r{fill:#8FE3A9}}</style><title>Saga Tekno Studio</title><g transform="translate(-7.55 -7.55) scale(1.059)"><path fill="#0A5CFF" d="M128 12A90 90 0 0 0 128 192V142A40 40 0 0 1 128 62Z"/><path class="r" d="M128 64A90 90 0 0 1 128 244V194A40 40 0 0 0 128 114Z"/></g></svg>
